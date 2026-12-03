@@ -4,7 +4,7 @@
 
 // ① 「회원명단 점검」 앱스스크립트의 [배포 → 웹 앱] 주소(…/exec)를 붙여넣으세요.
 //    (출결 앱 주소와 다른 주소입니다!)
-window.API_URL = '여기에_웹앱_주소를_붙여넣으세요';
+window.API_URL = 'https://script.google.com/macros/s/AKfycbx8d8H-Iy3Vl-Dxa6tGBWHrlNhCVN43rrvWIymr3bk7xx9aysy9O6716r0dVmAdAKXF/exec';
 
 // ② 앱 상단에 표시될 이름
 window.APP_NAME = '경로당 회원명단 점검';
