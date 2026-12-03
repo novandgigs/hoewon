@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>회원명단 점검</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f5fb3">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="회원점검">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#f3f5f9; --card:#fff; --ink:#1c2230; --muted:#667085; --line:#e1e6ef;
+    --pri:#2f5fb3; --pri-soft:#e6eefb;
+    --red:#c8402f; --red-soft:#fdecea; --amber:#a86a00; --amber-soft:#fff4dc;
+    --green:#1f7a3d; --green-soft:#e4f5e9; --violet:#6b45b8; --violet-soft:#efe9fb;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%}
+  header{position:sticky;top:0;padding-top:max(12px, env(safe-area-inset-top))!important;z-index:5;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:10px}
+  header .brand{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
+  main{max-width:760px;margin:0 auto;padding:18px 16px 120px}
+  main.wide{max-width:1180px}
+  h1{font-size:23px;margin:0 0 4px;letter-spacing:-.3px}
+  h2{font-size:19px;margin:0;letter-spacing:-.2px}
+  .muted{color:var(--muted)}
+  .card{background:var(--card);border-radius:var(--radius);padding:22px 20px;border:1px solid var(--line)}
+  .narrow{max-width:420px;margin:24px auto 0}
+  label{display:block;font-weight:600;font-size:15px;margin:16px 0 0}
+  input,textarea,select{display:block;width:100%;margin-top:6px;font:inherit;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+  label.check{display:flex;align-items:center;gap:8px;font-weight:500}
+  label.check input{width:20px;height:20px;margin:0}
+  button{font:inherit;cursor:pointer}
+  .primary{background:var(--pri);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700}
+  .primary:disabled{opacity:.45}
+  .ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;font-weight:600}
+  .danger{background:var(--red);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700}
+  .big{width:100%;margin-top:22px;padding:16px;font-size:18px}
+  .sub{width:100%;margin-top:10px;padding:14px;font-size:16px}
+  .err{color:var(--red);min-height:1.4em;margin:12px 0 0;font-size:15px}
+  .foot{text-align:center;margin-top:22px;font-size:14px}
+  .foot a{color:var(--muted)}
+  .back{background:none;border:0;color:var(--pri);font-weight:700;font-size:16px;padding:4px 0 10px}
+  .list{display:grid;gap:12px}
+  .ccard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;cursor:pointer}
+  .ctop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .badge{display:inline-block;white-space:nowrap;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+  .b-done{background:var(--green-soft);color:var(--green)}
+  .b-prog{background:var(--pri-soft);color:var(--pri)}
+  .b-none{background:#eef0f4;color:var(--muted)}
+  .b-wait{background:var(--amber-soft);color:var(--amber)}
+  .prog{display:flex;align-items:center;gap:12px;margin:12px 0 6px}
+  .bar{flex:1;height:10px;background:#e7ebf2;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--pri);border-radius:99px}
+  .prog span{font-size:15px;white-space:nowrap}
+  .stats{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+  .stats b{color:var(--ink)}
+  .done{text-align:center;padding:36px 20px}
+  .done .ok{width:76px;height:76px;border-radius:50%;background:var(--pri-soft);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:40px;margin:0 auto 16px}
+  .empty{color:var(--muted);text-align:center;padding:30px 0}
+  .install{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff8e6;border:1px solid #f1dca6;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+  .install p{margin:2px 0 0;font-size:14px;color:var(--muted)}
+  .install button{flex:none;padding:10px 18px}
+  .narrowwrap{max-width:420px;margin:18px auto 0}
+  .narrowwrap:empty{display:none}
+  /* 점검 화면 */
+  .chead{position:sticky;top:56px;z-index:4;background:var(--bg);padding:6px 0 10px}
+  .chead h1{font-size:21px}
+  .seg{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+  .seg button{flex:none;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;color:var(--muted)}
+  .seg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .search{margin-top:10px}
+  .mrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 12px 14px}
+  .mrow.st-유지{border-left:5px solid var(--green)}
+  .mrow.st-제외{border-left:5px solid var(--red);opacity:.75}
+  .mrow.st-신규{border-left:5px solid var(--violet)}
+  .minfo{flex:1;min-width:0;cursor:pointer}
+  .minfo b{font-size:18px}
+  .minfo .sm{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mbtn{display:flex;gap:6px;flex:none}
+  .mbtn button{border-radius:10px;padding:10px 12px;font-size:15px;font-weight:700;border:1.5px solid var(--line);background:#fff;color:var(--ink);min-width:54px}
+  .mbtn .k.on{background:var(--green);border-color:var(--green);color:#fff}
+  .mbtn .x.on{background:var(--red);border-color:var(--red);color:#fff}
+  .pill{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+  .p-유지{background:var(--green-soft);color:var(--green)}
+  .p-제외{background:var(--red-soft);color:var(--red)}
+  .p-신규{background:var(--violet-soft);color:var(--violet)}
+  .bottom{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+  .bottom .in{max-width:760px;margin:0 auto;display:flex;gap:8px}
+  .bottom button{flex:1;padding:14px 8px;font-size:15px}
+  .sync{font-size:13px;margin-top:6px;color:var(--muted)}
+  .sync.warn{color:var(--amber);font-weight:700}
+  .reasons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .reasons button{padding:14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:16px}
+  .reasons button.on{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  .ro{font-size:14px;color:var(--muted);background:#f6f7fa;border-radius:10px;padding:10px 12px;margin-top:12px}
+  /* 관리자 */
+  .topbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .topbar .ctrl{display:flex;gap:8px;flex-wrap:wrap}
+  .topbar a,.topbar button{font-size:14px;padding:10px 12px;text-decoration:none}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .kpi small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+  .kpi strong{display:block;font-size:26px;margin-top:2px;letter-spacing:-.5px}
+  .kpi em{font-style:normal;font-size:13px;color:var(--muted)}
+  .kpi.red strong{color:var(--red)} .kpi.violet strong{color:var(--violet)} .kpi.green strong{color:var(--green)}
+  .tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+  .tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font-weight:700;color:var(--muted);font-size:16px}
+  .tabs button.on{color:var(--pri);border-color:var(--pri)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .filters input,.filters select{width:auto;flex:1;min-width:150px;margin:0;padding:10px 12px;font-size:15px}
+  .tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:14px}
+  table{border-collapse:collapse;width:100%;font-size:15px;min-width:860px}
+  th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{background:#f7f8fb;font-size:13px;color:var(--muted);font-weight:700}
+  tbody tr.click{cursor:pointer} tbody tr.click:hover{background:#f6f9ff}
+  td .bar{width:100px;height:8px;display:inline-block;vertical-align:middle;margin-right:8px}
+  td.num,th.num{text-align:right}
+  .banner{border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px;font-weight:600;background:var(--red-soft);color:var(--red)}
+  .banner.info{background:var(--pri-soft);color:var(--pri);cursor:pointer}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{background:var(--pri-soft);color:var(--pri);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+  .pick{max-height:52vh;overflow:auto;border:1.5px solid var(--line);border-radius:12px;margin-top:8px;background:#fff}
+  .pickitem{display:flex!important;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);font-weight:500!important;margin:0!important;cursor:pointer}
+  .pickitem input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--pri)}
+  .pickitem small{color:var(--muted);font-size:13px;margin-left:auto}
+  .logi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px}
+  .logi .t{font-size:13px;color:var(--muted)}
+  /* 모달·로딩·토스트 */
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+  #modal .sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 28px}
+  @media(min-width:800px){#modal{align-items:center}#modal .sheet{border-radius:20px}}
+  .sheethead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+  .x{background:#fff;border:1px solid var(--line);border-radius:50%;width:38px;height:38px;font-size:20px;flex:none}
+  #loading{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+  .spinner{width:44px;height:44px;border:4px solid var(--pri-soft);border-top-color:var(--pri);border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1c2230;color:#fff;border-radius:12px;padding:12px 18px;font-size:15px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
+  #toast.show{opacity:1}
+  .hidden,[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="brand" id="appName"></div><button id="logoutBtn" class="hidden">로그아웃</button></header>
+<main id="app"></main>
+<div id="modal" class="hidden"><div class="sheet" id="modalBody"></div></div>
+<div id="loading" class="hidden"><div class="spinner"></div><div id="loadingMsg" class="muted"></div></div>
+<div id="toast"></div>
+
+<script src="config.js"></script>
+<script>
+  window.IS_PWA = true;
+  const BOOT = (function(){ const q = new URLSearchParams(location.search); return { admin: q.get('admin') === '1', appName: window.APP_NAME || '경로당 회원명단 점검' }; })();
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const app = $('#app');
+  const S = { auth: null, home: null, cur: null, filter: '미점검', q: '', adminPin: null, admin: null, tab: 'centers', af: { q: '', st: '' } };
+
+  /* ── 공통 ── */
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const msgOf = e => String((e && e.message) || e || '오류가 발생했어요.').replace(/^(Error|Exception):\s*/, '');
+  const NET = '인터넷 연결을 확인해 주세요.';
+  function call(fn, ...args){
+    if (window.google && google.script && google.script.run) {
+      return new Promise((res, rej) => { google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args); });
+    }
+    if (!window.API_URL || /여기에/.test(window.API_URL)) return Promise.reject(new Error('config.js에 웹앱 주소(API_URL)가 설정되지 않았어요.'));
+    return fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn, args }) })
+      .then(r => { if (!r.ok) throw new Error('서버 연결에 실패했어요. (' + r.status + ')'); return r.json(); })
+      .then(j => { if (!j || !j.ok) throw new Error((j && j.error) || '오류가 발생했어요.'); return j.data; },
+            e => { throw (e instanceof TypeError ? new Error(NET) : e); });
+  }
+  const store = {
+    get(k){ try { return JSON.parse(sessionStorage.getItem(k) || localStorage.getItem(k) || 'null'); } catch(e){ return null; } },
+    set(k, v, keep){ try { (keep ? localStorage : sessionStorage).setItem(k, JSON.stringify(v)); } catch(e){} },
+    del(k){ try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch(e){} }
+  };
+  function busy(m){ $('#loadingMsg').textContent = m || '불러오는 중…'; $('#loading').classList.remove('hidden'); }
+  function idle(){ $('#loading').classList.add('hidden'); }
+  let tt; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3000); }
+  function setHeader(on){ $('#logoutBtn').classList.toggle('hidden', !on); }
+  function wide(on){ app.classList.toggle('wide', !!on); }
+  function openModal(html){ $('#modalBody').innerHTML = html; $('#modal').classList.remove('hidden'); $('#modalBody').scrollTop = 0; document.body.style.overflow = 'hidden'; }
+  function closeModal(){ $('#modal').classList.add('hidden'); document.body.style.overflow = ''; }
+  $('#modal').addEventListener('click', e => { if (e.target.id === 'modal' || e.target.closest('[data-close]')) closeModal(); });
+  const pct = (a, b) => b ? Math.min(100, Math.round(a / b * 100)) : 0;
+  const shortBirth = b => /^\d{4}-\d{2}-\d{2}$/.test(b) ? b.slice(2).replace(/-/g, '.') : b;
+  const stateBadge = c => c.done ? '<span class="badge b-done">점검 완료</span>' : c.checked ? '<span class="badge b-prog">진행중</span>' : '<span class="badge b-none">미착수</span>';
+
+  /* ── 설치 안내 (설치형 앱에서만) ── */
+  let installEvt = null;
+  const isStandalone = () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; const b = $('#installBox'); if (b) { b.outerHTML = installBox(); bindInstall(); } });
+  function installBox(){
+    if (!window.IS_PWA || isStandalone()) return '';
+    if (installEvt) return `<div class="install" id="installBox"><div><b>📲 휴대폰에 앱으로 설치하기</b><p>설치하면 바탕화면 아이콘으로 바로 열 수 있어요.</p></div><button class="primary" id="installBtn">설치</button></div>`;
+    if (isIOS()) return `<div class="install" id="installBox"><div><b>📲 아이폰에 앱으로 설치하기</b><p>사파리 아래쪽 <b>공유 버튼(□↑)</b> → <b>홈 화면에 추가</b></p></div></div>`;
+    return `<div class="install" id="installBox"><div><b>📲 앱으로 설치하기</b><p>크롬 오른쪽 위 <b>⋮</b> → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b></p></div></div>`;
+  }
+  function bindInstall(){
+    const b = $('#installBtn');
+    if (b) b.onclick = async () => { if (!installEvt) return; installEvt.prompt(); try { await installEvt.userChoice; } catch(e){} installEvt = null; const x = $('#installBox'); if (x) x.remove(); };
+  }
+
+  /* ── 전송 대기열: 유지/제외 버튼은 바로 화면에 반영하고, 서버 저장은 뒤에서 순서대로 ── */
+  const Q = {
+    list: store.get('outbox') || [],
+    running: false, offline: false,
+    save(){ try { localStorage.setItem('outbox', JSON.stringify(this.list)); } catch(e){} },
+    push(job){ this.list.push(job); this.save(); this.render(); this.run(); },
+    async run(){
+      if (this.running || !S.auth) return;
+      this.running = true;
+      while (this.list.length) {
+        const job = this.list[0];
+        try {
+          await call(job.fn, S.auth, ...job.args);
+          this.offline = false;
+          this.list.shift(); this.save();
+        } catch(e) {
+          const m = msgOf(e);
+          if (m === NET || /서버 연결/.test(m)) { this.offline = true; this.render(); this.running = false; setTimeout(() => this.run(), 8000); return; }
+          this.list.shift(); this.save();
+          toast('저장 실패: ' + m);
+          reloadCenter();
+        }
+        this.render();
+      }
+      this.running = false; this.render();
+    },
+    render(){
+      const el = $('#sync'); if (!el) return;
+      const n = this.list.length;
+      el.className = 'sync' + (n && this.offline ? ' warn' : '');
+      el.textContent = !n ? '✓ 모두 저장됨' : this.offline ? `⚠️ 인터넷 연결 대기 중 · 저장 안 된 ${n}건 (연결되면 자동 저장)` : `저장 중… ${n}건`;
+    }
+  };
+  window.addEventListener('online', () => Q.run());
+
+  /* ── 로그인·가입 ── */
+  function viewLogin(msg){
+    setHeader(false); wide(false);
+    app.innerHTML = `
+      <div class="narrowwrap">${installBox()}</div>
+      <section class="card narrow">
+        <h1>조사원 로그인</h1>
+        <p class="muted">이름과 PIN 번호를 입력해 주세요.</p>
+        <label>이름<input id="lgName" autocomplete="name"></label>
+        <label>PIN 번호<input id="lgPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="8"></label>
+        <label class="check"><input type="checkbox" id="lgKeep"> 로그인 유지 <span class="muted" style="font-size:13px">(본인 휴대폰에서만)</span></label>
+        <button class="primary big" id="lgBtn">로그인</button>
+        <button class="ghost sub" id="toSignup">처음이신가요? 조사원 회원가입</button>
+        <p class="err" id="lgErr">${esc(msg || '')}</p>
+      </section>
+      <p class="foot"><a href="#" id="toAdmin">관리자 화면으로</a></p>`;
+    bindInstall();
+    const go = async () => {
+      const auth = { name: $('#lgName').value.trim(), pin: $('#lgPin').value.trim() };
+      if (!auth.name || !auth.pin) { $('#lgErr').textContent = '이름과 PIN을 모두 입력해 주세요.'; return; }
+      busy('로그인 중…');
+      try { S.home = await call('apiHome', auth); S.auth = auth; store.set('auth', auth, $('#lgKeep').checked); idle(); viewHome(); Q.run(); }
+      catch(e){ idle(); $('#lgErr').textContent = msgOf(e); }
+    };
+    $('#lgBtn').onclick = go;
+    $('#lgPin').onkeydown = e => { if (e.key === 'Enter') go(); };
+    $('#toSignup').onclick = viewSignup;
+    $('#toAdmin').onclick = e => { e.preventDefault(); viewAdminLogin(); };
+  }
+
+  function viewSignup(){
+    setHeader(false); wide(false);
+    app.innerHTML = `
+      <button class="back" id="back">← 로그인으로</button>
+      <section class="card">
+        <h1>조사원 회원가입</h1>
+        <p class="muted">가입 신청 후 관리자가 경로당을 배정하고 승인하면 로그인할 수 있어요.</p>
+        <label>이름<input id="suName" autocomplete="name" placeholder="예: 홍길동"></label>
+        <label>휴대폰 번호<input id="suPhone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-1234-5678"></label>
+        <label>PIN 번호 (숫자 4~8자리)<input id="suPin" type="password" inputmode="numeric" maxlength="8" placeholder="로그인할 때 쓸 숫자"></label>
+        <label>PIN 번호 확인<input id="suPin2" type="password" inputmode="numeric" maxlength="8"></label>
+        <label>메모 <span class="muted" style="font-weight:400">(선택: 소속, 담당 희망 지역 등)</span><input id="suMemo" maxlength="100" placeholder="예: 민들레 3조, 망원동 희망"></label>
+        <button class="primary big" id="suBtn">가입 신청</button>
+        <p class="err" id="suErr"></p>
+      </section>`;
+    $('#back').onclick = () => viewLogin();
+    $('#suBtn').onclick = async () => {
+      const err = $('#suErr'); err.textContent = '';
+      const d = { name: $('#suName').value.trim(), phone: $('#suPhone').value.trim(), pin: $('#suPin').value.trim(), memo: $('#suMemo').value.trim() };
+      if (d.name.length < 2) { err.textContent = '이름을 입력해 주세요.'; return; }
+      if (!/^01\d{8,9}$/.test(d.phone.replace(/\D/g, ''))) { err.textContent = '휴대폰 번호를 정확히 입력해 주세요.'; return; }
+      if (!/^\d{4,8}$/.test(d.pin)) { err.textContent = 'PIN은 숫자 4~8자리로 정해 주세요.'; return; }
+      if (d.pin !== $('#suPin2').value.trim()) { err.textContent = 'PIN 번호 확인이 일치하지 않아요.'; return; }
+      busy('가입 신청 중…');
+      try {
+        const r = await call('apiSignup', d); idle();
+        app.innerHTML = `<section class="card done"><div class="ok">✓</div><h1>가입 신청이 접수되었어요</h1>
+          <p class="muted" style="margin:10px 0 0">${esc(r.name)}님, 관리자가 경로당을 배정하고 승인하면<br>이름과 PIN 번호로 로그인할 수 있어요.</p>
+          <button class="primary big" id="goLogin">로그인 화면으로</button></section>`;
+        $('#goLogin').onclick = () => viewLogin();
+      } catch(e){ idle(); err.textContent = msgOf(e); }
+    };
+  }
+
+  /* ── 조사원 홈 ── */
+  async function loadHome(){
+    busy();
+    try { S.home = await call('apiHome', S.auth); idle(); viewHome(); Q.run(); }
+    catch(e){ idle(); if (msgOf(e) === NET) { toast(NET); return viewLogin(NET); } store.del('auth'); S.auth = null; viewLogin(msgOf(e)); }
+  }
+  function viewHome(){
+    const h = S.home; setHeader(true); wide(false); S.cur = null;
+    if (h.appName) $('#appName').textContent = h.appName;
+    app.innerHTML = `
+      <section style="margin:4px 2px 14px"><h1>${esc(h.user.name)} 조사원님</h1><p class="muted" style="margin:0">배정된 경로당 ${h.centers.length}곳</p></section>
+      ${installBox()}
+      <div class="list">${h.centers.map(c => `
+        <article class="ccard" data-c="${esc(c.name)}">
+          <div class="ctop"><h2>${esc(c.name)}</h2>${stateBadge(c)}</div>
+          <div class="prog"><div class="bar"><i style="width:${pct(c.kept + c.excluded, c.base)}%"></i></div><span><b>${c.kept + c.excluded}</b> / ${c.base}명</span></div>
+          <div class="stats"><span>유지 <b>${c.kept}</b></span><span>제외 <b>${c.excluded}</b></span><span>신규 <b>${c.added}</b></span><span>미점검 <b>${c.unchecked}</b></span></div>
+        </article>`).join('') || '<p class="empty">아직 배정된 경로당이 없어요. 관리자에게 문의해 주세요.</p>'}</div>`;
+    bindInstall();
+    app.querySelectorAll('[data-c]').forEach(el => el.onclick = () => openCenter(el.dataset.c));
+    window.scrollTo(0, 0);
+  }
+
+  /* ── 경로당 명단 점검 ── */
+  async function openCenter(name){
+    busy('명단 불러오는 중…');
+    try { S.cur = await call('apiMembers', S.auth, name); idle(); S.filter = '미점검'; S.q = ''; viewCenter(); }
+    catch(e){ idle(); toast(msgOf(e)); }
+  }
+  async function reloadCenter(){
+    if (!S.cur || Q.list.length) return;
+    try { S.cur = await call('apiMembers', S.auth, S.cur.center.name); if ($('#mlist')) drawMembers(); } catch(e){}
+  }
+  function counts(){
+    const ms = S.cur.members, isNew = m => m['등록구분'] === '신규';
+    const base = ms.filter(m => !isNew(m));
+    return {
+      base: base.length,
+      kept: base.filter(m => m['점검상태'] === '유지').length,
+      excluded: base.filter(m => m['점검상태'] === '제외').length,
+      added: ms.filter(m => isNew(m) && m['점검상태'] !== '제외').length,
+      unchecked: base.filter(m => !m['점검상태']).length
+    };
+  }
+  function viewCenter(){
+    const c = S.cur.center; setHeader(true); wide(false);
+    app.innerHTML = `
+      <div class="chead">
+        <button class="back" id="back">← 경로당 목록</button>
+        <h1>${esc(c.name)}</h1>
+        <div id="cnt" class="stats"></div>
+        <div id="sync" class="sync"></div>
+        <div class="seg" id="seg"></div>
+        <input id="mq" class="search" placeholder="🔍 이름 검색" value="${esc(S.q)}">
+      </div>
+      <div class="list" id="mlist"></div>
+      <div class="bottom"><div class="in">
+        <button class="ghost" id="addBtn">＋ 신규 회원</button>
+        <button class="primary" id="allBtn"></button>
+      </div></div>`;
+    $('#back').onclick = () => { closeModal(); loadHome(); };
+    $('#mq').oninput = e => { S.q = e.target.value.trim(); drawMembers(); };
+    $('#addBtn').onclick = () => memberForm(null);
+    drawMembers(); Q.render();
+    window.scrollTo(0, 0);
+  }
+  function drawMembers(){
+    const k = counts(), c = S.cur.center;
+    $('#cnt').innerHTML = `<span>기존 <b>${k.base}</b></span><span>유지 <b>${k.kept}</b></span><span>제외 <b>${k.excluded}</b></span><span>신규 <b>${k.added}</b></span><span>미점검 <b style="color:${k.unchecked ? 'var(--red)' : 'inherit'}">${k.unchecked}</b></span>${c.done ? '<span class="badge b-done">점검 완료</span>' : ''}`;
+    const segs = [['미점검', k.unchecked], ['유지', k.kept], ['제외', k.excluded], ['신규', k.added], ['전체', S.cur.members.length]];
+    $('#seg').innerHTML = segs.map(([n, v]) => `<button data-f="${n}" class="${S.filter === n ? 'on' : ''}">${n} ${v}</button>`).join('');
+    $('#seg').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.filter = b.dataset.f; drawMembers(); });
+    const f = S.filter, q = S.q;
+    const list = S.cur.members.filter(m => {
+      const st = m['점검상태'], isNew = m['등록구분'] === '신규';
+      if (q && !String(m['성명']).includes(q)) return false;
+      if (f === '미점검') return !st && !isNew;
+      if (f === '유지') return st === '유지';
+      if (f === '제외') return st === '제외';
+      if (f === '신규') return isNew && st !== '제외';
+      return true;
+    }).sort((a, b) => String(a['성명']).localeCompare(String(b['성명']), 'ko'));
+    $('#mlist').innerHTML = list.map(m => {
+      const st = m['점검상태'], isNew = m['등록구분'] === '신규';
+      const sub = [m['성별'], m['나이'] !== '' ? m['나이'] + '세' : '', shortBirth(m['생년월일']), m['직책구분'], m['회원구분']].filter(Boolean).join(' · ');
+      return `<div class="mrow st-${esc(st)}" data-id="${esc(m['회원ID'])}">
+        <div class="minfo" data-open><b>${esc(m['성명'])}</b>${st ? `<span class="pill p-${esc(st)}">${esc(st)}${st === '제외' && m['제외사유'] ? '·' + esc(m['제외사유']) : ''}</span>` : ''}
+          <div class="sm">${esc(sub)}</div></div>
+        <div class="mbtn">
+          ${isNew ? '' : `<button class="k ${st === '유지' ? 'on' : ''}" data-keep>유지</button>`}
+          <button class="x ${st === '제외' ? 'on' : ''}" data-ex>제외</button>
+        </div></div>`;
+    }).join('') || `<p class="empty">${f === '미점검' && !q ? '🎉 모든 회원을 점검했어요.' : '해당하는 회원이 없어요.'}</p>`;
+    $('#mlist').querySelectorAll('.mrow').forEach(row => {
+      const m = S.cur.members.find(x => x['회원ID'] === row.dataset.id);
+      row.querySelector('[data-open]').onclick = () => memberForm(m);
+      const kb = row.querySelector('[data-keep]');
+      if (kb) kb.onclick = () => mark([m], m['점검상태'] === '유지' ? '' : '유지');
+      row.querySelector('[data-ex]').onclick = () => m['점검상태'] === '제외' ? mark([m], '') : askExclude(m);
+    });
+    const all = $('#allBtn');
+    if (k.unchecked) {
+      all.textContent = `남은 ${k.unchecked}명 모두 유지`; all.disabled = false; all.dataset.sure = '';
+      all.onclick = () => {
+        if (!all.dataset.sure) { all.dataset.sure = '1'; all.textContent = `정말 ${k.unchecked}명 모두 유지? (한 번 더)`; return; }
+        mark(S.cur.members.filter(m => !m['점검상태'] && m['등록구분'] !== '신규'), '유지');
+      };
+    } else if (!c.done) {
+      all.textContent = '✓ 점검 완료하기'; all.disabled = false;
+      all.onclick = () => complete(true);
+    } else {
+      all.textContent = '점검 완료됨 (취소하려면 누르기)'; all.disabled = false;
+      all.onclick = () => complete(false);
+    }
+  }
+  function mark(members, status, reason){
+    if (!members.length) return;
+    const t = new Date();
+    members.forEach(m => {
+      const isNew = m['등록구분'] === '신규';
+      m['점검상태'] = status === '' || status === '유지' ? (isNew ? '신규' : status) : status;
+      m['제외사유'] = status === '제외' ? reason : '';
+    });
+    S.cur.center.done = false;
+    for (let i = 0; i < members.length; i += 300) {
+      Q.push({ fn: 'apiMark', args: [S.cur.center.name, members.slice(i, i + 300).map(m => m['회원ID']), status, reason || ''] });
+    }
+    drawMembers();
+  }
+  function askExclude(m){
+    const rs = S.cur.options['제외사유'] || ['사망', '이사', '탈퇴', '기타'];
+    openModal(`<div class="sheethead"><div><h1>${esc(m['성명'])} 제외</h1><p class="muted" style="margin:0">제외 사유를 골라 주세요.</p></div><button class="x" data-close>×</button></div>
+      <div class="reasons">${rs.map(r => `<button data-r="${esc(r)}">${esc(r)}</button>`).join('')}</div>
+      <button class="danger big" id="exOk" disabled>제외하기</button>`);
+    let pick = '';
+    $('#modalBody').querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+      pick = b.dataset.r; $('#modalBody').querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', x === b)); $('#exOk').disabled = false;
+    });
+    $('#exOk').onclick = () => { closeModal(); mark([m], '제외', pick); };
+  }
+  async function complete(done){
+    if (Q.list.length) { toast('저장 중인 내용이 있어요. 잠시 후 다시 눌러 주세요.'); Q.run(); return; }
+    busy(done ? '점검 완료 처리 중…' : '완료 취소 중…');
+    try { await call('apiComplete', S.auth, S.cur.center.name, done); S.cur.center.done = done; idle(); toast(done ? '점검 완료로 저장했어요.' : '완료를 취소했어요.'); drawMembers(); }
+    catch(e){ idle(); toast(msgOf(e)); }
+  }
+
+  /* ── 회원 상세·수정·신규 ── */
+  const FIELDS = [
+    ['성명', 'text', true], ['생년월일', 'date', true], ['성별', 'opt'], ['가입일', 'date'],
+    ['휴대전화', 'tel'], ['자택번호', 'tel'], ['주소', 'text'],
+    ['회원구분', 'opt'], ['직책구분', 'opt'], ['활동여부', 'opt'], ['비고', 'text']
+  ];
+  function memberForm(m){
+    const isNew = !m, o = S.cur.options || {};
+    const v = h => m ? (m[h] || '') : '';
+    const input = ([h, type, req]) => {
+      const id = 'f_' + h;
+      if (type === 'opt') return `<label>${h}<input id="${id}" list="dl_${h}" value="${esc(v(h))}" autocomplete="off"><datalist id="dl_${h}">${(o[h] || []).map(x => `<option value="${esc(x)}">`).join('')}</datalist></label>`;
+      if (type === 'date') return `<label>${h}${req ? ' *' : ''}<input id="${id}" type="text" inputmode="numeric" placeholder="예: 1945-03-02" value="${esc(v(h))}"></label>`;
+      return `<label>${h}${req ? ' *' : ''}<input id="${id}" type="${type === 'tel' ? 'tel' : 'text'}" ${type === 'tel' ? 'inputmode="numeric"' : ''} value="${esc(v(h))}"></label>`;
+    };
+    openModal(`
+      <div class="sheethead"><div><h1>${isNew ? '신규 회원 등록' : esc(m['성명'])}</h1>
+        <p class="muted" style="margin:0">${esc(S.cur.center.name)}${m ? ' · ' + esc(m['회원ID']) + (m['나이'] !== '' ? ' · 만 ' + esc(m['나이']) + '세' : '') : ''}</p></div><button class="x" data-close>×</button></div>
+      ${m && m['점검상태'] ? `<div class="ro">점검: <b>${esc(m['점검상태'])}</b>${m['제외사유'] ? ' (' + esc(m['제외사유']) + ')' : ''} · ${esc(m['점검자'])} ${esc(m['점검일시'])}</div>` : ''}
+      <div class="grid2">${FIELDS.slice(0, 4).map(input).join('')}</div>
+      <div class="grid2">${FIELDS.slice(4, 6).map(input).join('')}</div>
+      ${input(FIELDS[6])}
+      <div class="grid2">${FIELDS.slice(7, 9).map(input).join('')}</div>
+      ${input(FIELDS[9])}${input(FIELDS[10])}
+      <button class="primary big" id="fSave">${isNew ? '신규 회원으로 등록' : '수정 내용 저장'}</button>
+      <p class="err" id="fErr"></p>`);
+    $('#fSave').onclick = async () => {
+      const f = {};
+      FIELDS.forEach(([h]) => { const el = $('#f_' + h); if (el) f[h] = el.value.trim(); });
+      if (isNew && (!f['성명'] || !f['생년월일'])) { $('#fErr').textContent = '성명과 생년월일은 꼭 입력해 주세요.'; return; }
+      if (!isNew) Object.keys(f).forEach(h => { if (f[h] === (m[h] || '')) delete f[h]; });
+      if (!isNew && !Object.keys(f).length) { closeModal(); return; }
+      busy('저장 중…');
+      try {
+        if (isNew) {
+          const r = await call('apiAdd', S.auth, S.cur.center.name, f);
+          S.cur.members.push(r.member); S.cur.center.done = false; toast('신규 회원을 등록했어요.');
+        } else {
+          const r = await call('apiUpdate', S.auth, S.cur.center.name, m['회원ID'], f);
+          Object.assign(m, r.member); toast('저장했어요.');
+        }
+        idle(); closeModal(); drawMembers();
+      } catch(e){ idle(); $('#fErr').textContent = msgOf(e); }
+    };
+  }
+
+  /* ── 관리자 ── */
+  function viewAdminLogin(msg){
+    setHeader(false); wide(false);
+    app.innerHTML = `<section class="card narrow"><h1>관리자 로그인</h1>
+      <label>관리자 PIN<input id="adPin" type="password" inputmode="numeric" maxlength="12"></label>
+      <button class="primary big" id="adBtn">확인</button><p class="err" id="adErr">${esc(msg || '')}</p></section>
+      <p class="foot"><a href="#" id="toS">조사원 화면으로</a></p>`;
+    const go = async () => {
+      const pin = $('#adPin').value.trim(); if (!pin) return;
+      busy();
+      try { S.admin = await call('apiAdminDash', pin); S.adminPin = pin; store.set('adm', pin, false); idle(); viewAdmin(); }
+      catch(e){ idle(); $('#adErr').textContent = msgOf(e); }
+    };
+    $('#adBtn').onclick = go; $('#adPin').onkeydown = e => { if (e.key === 'Enter') go(); };
+    $('#toS').onclick = e => { e.preventDefault(); start(true); };
+  }
+  async function loadAdmin(){
+    busy();
+    try { S.admin = await call('apiAdminDash', S.adminPin); idle(); viewAdmin(); }
+    catch(e){ idle(); store.del('adm'); S.adminPin = null; viewAdminLogin(msgOf(e)); }
+  }
+  function viewAdmin(){
+    const d = S.admin, t = d.totals; setHeader(true); wide(true);
+    $('#appName').textContent = (d.appName || '') + ' · 관리자';
+    app.innerHTML = `
+      ${t.pinDefault ? '<div class="banner">관리자 PIN이 기본값(0000)이에요. [설정] 시트에서 꼭 바꿔 주세요.</div>' : ''}
+      ${t.pending ? `<div class="banner info" id="goPending">👤 조사원 가입 신청 ${t.pending}건이 승인을 기다리고 있어요 →</div>` : ''}
+      <div class="topbar"><div><h1>회원명단 점검 현황</h1><p class="muted" style="margin:0">${esc(d.today)} 기준</p></div>
+        <div class="ctrl"><button class="ghost" id="refresh">새로고침</button><a class="ghost" href="${esc(d.sheetUrl)}" target="_blank" rel="noopener">시트 열기</a></div></div>
+      <div class="kpis">
+        <div class="kpi"><small>경로당 점검</small><strong>${t.done} / ${t.centers}곳</strong><em>진행중 ${t.started} · 미배정 ${t.unassigned}</em></div>
+        <div class="kpi"><small>회원 점검률</small><strong>${pct(t.kept + t.excluded, t.base)}%</strong><em>${t.kept + t.excluded} / ${t.base}명</em></div>
+        <div class="kpi green"><small>유지</small><strong>${t.kept}명</strong></div>
+        <div class="kpi red"><small>제외</small><strong>${t.excluded}명</strong><em>사망·이사 등</em></div>
+        <div class="kpi violet"><small>신규</small><strong>${t.added}명</strong></div>
+        <div class="kpi"><small>점검 후 회원 수</small><strong>${(t.base - t.excluded + t.added).toLocaleString()}명</strong><em>기존 ${t.base.toLocaleString()}명</em></div>
+      </div>
+      <div class="tabs">
+        ${[['centers', '경로당별'], ['staff', '조사원'], ['pending', '가입 신청' + (t.pending ? ' (' + t.pending + ')' : '')], ['logs', '변경기록']].map(([k, l]) => `<button data-tab="${k}" class="${S.tab === k ? 'on' : ''}">${l}</button>`).join('')}
+      </div><div id="tabBody"></div>`;
+    $('#refresh').onclick = loadAdmin;
+    if ($('#goPending')) $('#goPending').onclick = () => { S.tab = 'pending'; viewAdmin(); };
+    app.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; viewAdmin(); });
+    renderTab();
+  }
+  function renderTab(){
+    const d = S.admin, box = $('#tabBody');
+    if (S.tab === 'staff' || S.tab === 'pending') {
+      const list = d.staff.filter(s => S.tab === 'pending' ? s.status === '승인대기' : s.status === '승인');
+      box.innerHTML = list.length ? `<div class="list">${list.map(s => `
+        <article class="ccard" style="cursor:default" data-sid="${esc(s.id)}">
+          <div class="ctop"><div><h2>${esc(s.name)}</h2><p class="muted" style="margin:2px 0 0;font-size:15px">${esc(s.phone)} · 가입 ${esc(s.joined)}${s.memo ? ' · ' + esc(s.memo) : ''}</p></div>
+            ${s.status === '승인대기' ? '<span class="badge b-wait">승인 대기</span>' : `<span class="badge b-prog">${s.done} / ${s.centers.length}곳 완료</span>`}</div>
+          <div class="chips">${s.centers.map(c => `<span class="chip">${esc(c)}</span>`).join('') || '<span class="muted" style="font-size:14px">배정된 경로당 없음</span>'}</div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="primary" data-assign style="flex:2">${s.status === '승인대기' ? '경로당 배정 후 승인' : '배정 경로당 변경'}</button>
+            ${s.status === '승인대기' ? '<button class="ghost" data-reject style="flex:1">반려</button>' : ''}
+          </div>
+        </article>`).join('')}</div>` : `<p class="empty">${S.tab === 'pending' ? '대기 중인 가입 신청이 없어요.' : '승인된 조사원이 없어요.'}</p>`;
+      box.querySelectorAll('[data-sid]').forEach(card => {
+        const s = d.staff.find(x => x.id === card.dataset.sid);
+        card.querySelector('[data-assign]').onclick = () => assignModal(s);
+        const rj = card.querySelector('[data-reject]');
+        if (rj) rj.onclick = async () => {
+          if (!rj.dataset.sure) { rj.dataset.sure = '1'; rj.textContent = '한 번 더 누르면 반려'; rj.style.color = 'var(--red)'; return; }
+          busy(); try { await call('apiAdminReject', S.adminPin, s.id); idle(); toast('반려했어요.'); loadAdmin(); } catch(e){ idle(); toast(msgOf(e)); }
+        };
+      });
+      return;
+    }
+    if (S.tab === 'logs') {
+      box.innerHTML = '<p class="muted">불러오는 중…</p>';
+      call('apiAdminLogs', S.adminPin, '', 200).then(logs => { box.innerHTML = logList(logs); }).catch(e => { box.innerHTML = `<p class="err">${esc(msgOf(e))}</p>`; });
+      return;
+    }
+    const f = S.af;
+    box.innerHTML = `
+      <div class="filters"><input id="fq" placeholder="경로당·조사원 검색" value="${esc(f.q)}">
+        <select id="fst">${[['', '전체'], ['미착수', '미착수'], ['진행중', '진행중'], ['완료', '완료'], ['미배정', '조사원 미배정']].map(([v, l]) => `<option value="${v}" ${f.st === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="tablewrap"><table><thead><tr><th>경로당</th><th>조사원</th><th>점검</th><th class="num">유지</th><th class="num">제외</th><th class="num">신규</th><th class="num">미점검</th><th class="num">점검 후</th><th>상태</th><th>완료일시</th></tr></thead><tbody id="ctb"></tbody></table></div>
+      <p class="muted" style="font-size:14px">행을 누르면 그 경로당의 변경기록을 볼 수 있어요.</p>`;
+    const draw = () => {
+      const q = f.q;
+      const st = c => c.done ? '완료' : c.checked ? '진행중' : '미착수';
+      const rows = d.centers.filter(c => (!q || c.name.includes(q) || c.staffNames.includes(q)) &&
+        (!f.st || (f.st === '미배정' ? !c.staffIds.length : st(c) === f.st)));
+      $('#ctb').innerHTML = rows.map(c => `<tr class="click" data-c="${esc(c.name)}"><td><b>${esc(c.name)}</b></td><td>${esc(c.staffNames) || '<span style="color:var(--red)">미배정</span>'}</td>
+        <td><span class="bar"><i style="width:${pct(c.kept + c.excluded, c.base)}%"></i></span>${c.kept + c.excluded}/${c.base}</td>
+        <td class="num">${c.kept}</td><td class="num">${c.excluded}</td><td class="num">${c.added}</td><td class="num">${c.unchecked}</td><td class="num"><b>${c.now}</b></td>
+        <td>${stateBadge(c)}</td><td>${esc(c.doneAt)}</td></tr>`).join('') || '<tr><td colspan="10" class="empty">조건에 맞는 경로당이 없어요</td></tr>';
+      $('#ctb').querySelectorAll('[data-c]').forEach(r => r.onclick = () => centerLogs(r.dataset.c));
+    };
+    $('#fq').oninput = e => { f.q = e.target.value.trim(); draw(); };
+    $('#fst').onchange = e => { f.st = e.target.value; draw(); };
+    draw();
+  }
+  function logList(logs){
+    return logs.length ? `<div class="list">${logs.map(l => `<div class="logi"><div class="t">${esc(l.at)} · ${esc(l.staff)} · ${esc(l.center)}</div>
+      <b>${esc(l.name || '-')}</b> ${esc(l.kind)}${l.field && l.kind === '수정' ? ` · ${esc(l.field)}: <span class="muted">${esc(l.before) || '(빈칸)'}</span> → ${esc(l.after) || '(빈칸)'}` : l.kind !== '점검완료' && l.kind !== '완료취소' && l.after ? ' · ' + esc(l.after) : ''}</div>`).join('')}</div>` : '<p class="empty">변경기록이 없어요.</p>';
+  }
+  async function centerLogs(name){
+    busy();
+    try { const logs = await call('apiAdminLogs', S.adminPin, name, 300); idle();
+      openModal(`<div class="sheethead"><h1>${esc(name)} 변경기록</h1><button class="x" data-close>×</button></div>${logList(logs)}`); }
+    catch(e){ idle(); toast(msgOf(e)); }
+  }
+  function assignModal(s){
+    const d = S.admin, sel = new Set(s.centers);
+    openModal(`<div class="sheethead"><div><h1>${esc(s.name)} 경로당 배정</h1><p class="muted" style="margin:0">맡길 경로당을 체크하세요. 이미 다른 조사원이 있는 곳도 함께 배정할 수 있어요.</p></div><button class="x" data-close>×</button></div>
+      <input id="aq" class="search" placeholder="🔍 경로당 검색">
+      <div class="pick" id="alist"></div>
+      <p class="muted" id="acnt" style="font-size:14px;margin:8px 0 0"></p>
+      <button class="primary big" id="aOk">${s.status === '승인대기' ? '배정하고 승인' : '배정 저장'}</button>`);
+    const draw = () => {
+      const q = $('#aq').value.trim();
+      $('#alist').innerHTML = d.centers.filter(c => !q || c.name.includes(q) || sel.has(c.name)).map(c => `<label class="pickitem"><input type="checkbox" value="${esc(c.name)}" ${sel.has(c.name) ? 'checked' : ''}>${esc(c.name)}<small>${esc(c.staffNames) || '미배정'} · ${c.base}명</small></label>`).join('');
+      $('#alist').querySelectorAll('input').forEach(x => x.onchange = () => { x.checked ? sel.add(x.value) : sel.delete(x.value); $('#acnt').textContent = `선택 ${sel.size}곳`; });
+      $('#acnt').textContent = `선택 ${sel.size}곳`;
+    };
+    $('#aq').oninput = draw; draw();
+    $('#aOk').onclick = async () => {
+      if (!sel.size && s.status === '승인대기') { toast('경로당을 1곳 이상 선택해 주세요.'); return; }
+      busy('저장 중…');
+      try { await call('apiAdminAssign', S.adminPin, s.id, [...sel]); idle(); closeModal(); toast(s.status === '승인대기' ? '승인했어요.' : '배정을 저장했어요.'); loadAdmin(); }
+      catch(e){ idle(); toast(msgOf(e)); }
+    };
+  }
+
+  /* ── 시작 ── */
+  $('#logoutBtn').onclick = () => {
+    closeModal();
+    if (S.adminPin) { store.del('adm'); S.adminPin = null; return viewAdminLogin(); }
+    if (Q.list.length && !confirm('아직 저장되지 않은 점검 ' + Q.list.length + '건이 있어요. 그래도 로그아웃할까요?')) return;
+    store.del('auth'); S.auth = null; S.home = null; S.cur = null; viewLogin();
+  };
+  function start(forceStaff){
+    $('#appName').textContent = BOOT.appName || '경로당 회원명단 점검';
+    S.adminPin = null;
+    if (BOOT.admin && !forceStaff) { const p = store.get('adm'); if (p) { S.adminPin = p; return loadAdmin(); } return viewAdminLogin(); }
+    const a = store.get('auth');
+    if (a && a.name && a.pin) { S.auth = a; return loadHome(); }
+    viewLogin();
+  }
+  start();
+})();
+</script>
+</body>
+</html>
